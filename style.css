@@ -1,0 +1,168 @@
+/* SPLIT ONBOARDING MARQUEE */
+.marquee-wrapper {
+    display: flex;
+    gap: 16px;
+    height: 620px;
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+}
+
+.marquee-col {
+    flex: 1;
+    overflow: hidden;
+}
+
+.marquee-track {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.scroll-up {
+    animation: scrollUp 22s linear infinite;
+}
+
+.scroll-down {
+    animation: scrollDown 22s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+.promo-card {
+    background: rgba(23, 35, 55, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.promo-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    display: block;
+}
+
+.promo-card-body {
+    padding: 12px 14px;
+}
+
+.promo-card-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #F8FAFC;
+    margin: 0 0 4px 0;
+}
+
+.promo-card-sub {
+    font-size: 12px;
+    color: #94A3B8;
+    margin: 0;
+}
+
+@keyframes scrollUp {
+    0%   { transform: translateY(0%); }
+    100% { transform: translateY(-50%); }
+}
+
+@keyframes scrollDown {
+    0%   { transform: translateY(-50%); }
+    100% { transform: translateY(0%); }
+}@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+/* MAIN APP */
+.stApp {
+    color: #F8FAFC;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+/* SIDEBAR (Frosted Glass) */
+section[data-testid="stSidebar"] {
+    background-color: rgba(11, 17, 32, 0.88);
+    backdrop-filter: blur(14px);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* HEADINGS */
+h1, h2, h3 {
+    font-family: 'Outfit', sans-serif !important;
+    color: #F8FAFC !important;
+    letter-spacing: -0.02em;
+}
+
+h1 {
+    font-weight: 800 !important;
+}
+
+/* GLASS METRIC CARDS */
+div[data-testid="stMetric"] {
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(163, 230, 53, 0.25);
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    border-color: #A3E635;
+}
+
+/* BUTTONS */
+.stButton > button {
+    background: linear-gradient(135deg, #A3E635, #65A30D);
+    color: #0B1120;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    padding: 10px 24px;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 14px rgba(163, 230, 53, 0.25);
+}
+
+.stButton > button:hover {
+    background: linear-gradient(135deg, #BEF264, #84CC16);
+    color: #0B1120;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(163, 230, 53, 0.4);
+}
+
+/* INPUTS & SELECTBOXES */
+.stNumberInput input,
+.stTextInput input {
+    background-color: rgba(15, 23, 42, 0.8) !important;
+    color: #F8FAFC !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 10px !important;
+}
+
+.stSelectbox div[data-baseweb="select"] {
+    background-color: rgba(15, 23, 42, 0.8);
+    border-radius: 10px;
+}
+
+/* FOOD PREVIEW IMAGE */
+.food-card-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* DIVIDERS */
+hr {
+    border-color: rgba(255, 255, 255, 0.12);
+}
