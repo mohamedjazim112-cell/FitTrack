@@ -14,6 +14,7 @@ import time
 from contextlib import contextmanager
 import os
 from animations import show_deadlift_animation, show_benchpress_animation, show_chopping_carrot_animation
+
 # Page configuration
 st.set_page_config(
     page_title="FitTrack",
@@ -68,6 +69,7 @@ def set_page_background(page_name: str):
         """,
         unsafe_allow_html=True,
     )
+
 PAGE_BACKGROUNDS = {
     "Dashboard": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=80",
     "Calorie Calculator": "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1920&q=80",
@@ -76,43 +78,6 @@ PAGE_BACKGROUNDS = {
     "Nutrient Identifier": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1920&q=80",
     "Gym Arcade": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=80",
 }
-
-
-def set_page_background(page_name: str):
-    bg = PAGE_BACKGROUNDS.get(page_name)
-    if not bg:
-        return
-
-    # If it's a local image file, convert it to base64
-    if not bg.startswith("http"):
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        img_path = os.path.join(base_dir, bg)
-        if not os.path.exists(img_path):
-            return
-        with open(img_path, "rb") as f:
-            encoded = base64.b64encode(f.read()).decode()
-        ext = os.path.splitext(img_path)[1].lstrip(".").lower()
-        mime = "jpeg" if ext in ("jpg", "jpeg") else ext
-        bg_url = f"data:image/{mime};base64,{encoded}"
-    else:
-        bg_url = bg
-
-    st.markdown(
-        f"""
-        <style>
-        .stApp {{
-            background-image: linear-gradient(
-                rgba(11, 17, 32, 0.72),
-                rgba(11, 17, 32, 0.85)
-            ), url("{bg_url}");
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }}
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
 
 ACTIVITY_OPTIONS = [
     "Sedentary",
@@ -125,28 +90,11 @@ ACTIVITY_OPTIONS = [
 GOAL_OPTIONS = ["Weight Loss", "Maintenance", "Muscle Gain"]
 
 
-def set_page_background(page_name: str):
-    img_url = PAGE_BACKGROUNDS.get(page_name)
-    if img_url:
-        st.markdown(
-            f"""
-            <style>
-            .stApp {{
-                background-image: linear-gradient(
-                    rgba(11, 17, 32, 0.80),
-                    rgba(11, 17, 32, 0.90)
-                ), url("{img_url}");
-            }}
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
-
-
 def calculate_age(birthdate_str: str) -> int:
     born = date.fromisoformat(birthdate_str)
     today = date.today()
     return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
 @contextmanager
 def deadlift_loader(message: str = "Loading FitTrack..."):
     placeholder = st.empty()
@@ -303,7 +251,7 @@ if profile is None or st.session_state.get("edit_profile", False):
         <html>
         <head>
         <style>
-            * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+- {{ box-sizing: border-box; margin: 0; padding: 0; }}
             body {{ background: transparent; font-family: sans-serif; overflow: hidden; }}
             .marquee-wrapper {{
                 display: flex;
@@ -455,6 +403,7 @@ st.sidebar.progress(xp["current_level_xp"] / xp["xp_needed"])
 
 st.sidebar.divider()
 page = st.session_state["current_page"]
+set_page_background(page)
 
 # =====================================
 # 1. DASHBOARD
@@ -480,9 +429,9 @@ if page == "Dashboard":
                 **What is a Calorie?**  
                 A calorie (kcal) is a unit of energy your body uses to fuel everything from breathing to lifting weights.
 
-                * **BMR (Basal Metabolic Rate):** The energy your body burns at complete rest just to keep your organs functioning.
-                * **TDEE (Total Daily Energy Expenditure):** Your BMR plus all daily movement, digestion (Thermic Effect of Food), and workouts.
-                * **Energy Balance:** Based on the *First Law of Thermodynamics*, eating below your TDEE creates a **caloric deficit** (fat loss), eating above creates a **surplus** (muscle/weight gain), and matching it maintains your weight.
+- **BMR (Basal Metabolic Rate):** The energy your body burns at complete rest just to keep your organs functioning.
+- **TDEE (Total Daily Energy Expenditure):** Your BMR plus all daily movement, digestion (Thermic Effect of Food), and workouts.
+- **Energy Balance:** Based on the *First Law of Thermodynamics*, eating below your TDEE creates a **caloric deficit** (fat loss), eating above creates a **surplus** (muscle/weight gain), and matching it maintains your weight.
                 """
             )
 
@@ -492,9 +441,9 @@ if page == "Dashboard":
                 **Why Resistance Training Works:**  
                 Lifting weights places **mechanical tension** on your muscles, creating microscopic tears in the muscle fibers. During rest, your body repairs these fibers thicker and stronger—a process called **hypertrophy**.
 
-                * **Progressive Overload:** Gradually increasing weight, reps, or sets forces continuous adaptation.
-                * **Metabolic & Hormonal Boost:** Strength training improves insulin sensitivity, increases bone mineral density, and boosts resting metabolism.
-                * **Brain Chemistry:** Exercise triggers endorphins, dopamine, and BDNF (Brain-Derived Neurotrophic Factor), reducing stress and sharpening focus.
+- **Progressive Overload:** Gradually increasing weight, reps, or sets forces continuous adaptation.
+- **Metabolic & Hormonal Boost:** Strength training improves insulin sensitivity, increases bone mineral density, and boosts resting metabolism.
+- **Brain Chemistry:** Exercise triggers endorphins, dopamine, and BDNF (Brain-Derived Neurotrophic Factor), reducing stress and sharpening focus.
                 """
             )
 
@@ -503,15 +452,15 @@ if page == "Dashboard":
             st.markdown(
                 """
                 **Macronutrients Fuel the Body:**  
-                * **Protein (4 kcal/g):** Supplies essential amino acids that trigger *Muscle Protein Synthesis (MPS)* and repair tissue.
-                * **Carbohydrates (4 kcal/g):** Stored as muscle and liver *glycogen*—your primary fuel for intense workouts and brain function.
-                * **Fats (9 kcal/g):** Essential for hormone production (including testosterone/estrogen), cell membranes, and absorbing Vitamins A, D, E, and K.
+- **Protein (4 kcal/g):** Supplies essential amino acids that trigger *Muscle Protein Synthesis (MPS)* and repair tissue.
+- **Carbohydrates (4 kcal/g):** Stored as muscle and liver *glycogen*—your primary fuel for intense workouts and brain function.
+- **Fats (9 kcal/g):** Essential for hormone production (including testosterone/estrogen), cell membranes, and absorbing Vitamins A, D, E, and K.
 
                 **The Role of Supplements:**  
                 Whole foods come first, while supplements fill specific nutritional gaps:
-                * **Whey / Plant Protein:** Convenient, fast-absorbing amino acids (rich in *leucine*) to hit daily protein targets.
-                * **Creatine Monohydrate:** Increases phosphocreatine stores in muscles, helping regenerate **ATP** (cellular energy) for heavier lifts and faster recovery.
-                * **Micronutrients (Vitamin D3, Omega-3, Magnesium):** Support immunity, joint health, nerve function, and sleep quality.
+- **Whey / Plant Protein:** Convenient, fast-absorbing amino acids (rich in *leucine*) to hit daily protein targets.
+- **Creatine Monohydrate:** Increases phosphocreatine stores in muscles, helping regenerate **ATP** (cellular energy) for heavier lifts and faster recovery.
+- **Micronutrients (Vitamin D3, Omega-3, Magnesium):** Support immunity, joint health, nerve function, and sleep quality.
                 """
             )
 
@@ -521,9 +470,9 @@ if page == "Dashboard":
                 **Knowledge Beats Guesswork:**  
                 Two meals with the same calories can have completely different effects on your body composition, hunger, and energy levels.
 
-                * **Protein Density:** Identifying high-protein foods helps preserve lean muscle while losing fat.
-                * **Hidden Fats & Sugars:** Spotting calorie-dense ingredients prevents accidental overeating.
-                * **Fiber & Satiety:** Higher fiber slows digestion, stabilizes blood sugar, and keeps you full longer.
+- **Protein Density:** Identifying high-protein foods helps preserve lean muscle while losing fat.
+- **Hidden Fats & Sugars:** Spotting calorie-dense ingredients prevents accidental overeating.
+- **Fiber & Satiety:** Higher fiber slows digestion, stabilizes blood sugar, and keeps you full longer.
                 """
             )
 
