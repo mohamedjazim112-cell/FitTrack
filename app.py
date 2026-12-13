@@ -203,7 +203,7 @@ if profile is None or st.session_state.get("edit_profile", False):
 
     # LEFT SIDE: Branding + Profile Setup Form
     with left_col:
-        st.markdown("## 💪 FitTrack")
+        st.markdown("## FitTrack")
         st.markdown(
             "<h1 style='font-size: 2.6rem; line-height: 1.15; margin-bottom: 10px;'>"
             "Science-backed fitness & nutrition tracking at your fingertips.</h1>",
@@ -358,25 +358,25 @@ if profile is None or st.session_state.get("edit_profile", False):
 user_age = max(18, calculate_age(profile["birthdate"]))
 
 # Application heading
-st.title("💪 FitTrack")
+st.title("FitTrack")
 st.subheader(f"Welcome back, {profile['name']}!")
 
 
 
 # 2. Glowing Gym-Station Navigation Buttons
 NAV_ITEMS = [
-    ("Dashboard", "📊 Dashboard"),
-    ("Calorie Calculator", "🔥 Calorie Calc"),
-    ("Food Tracker", "🥗 Food Tracker"),
-    ("Workout Tracker", "🏋️ Workouts"),
-    ("Nutrient Identifier", "🔬 Nutrients"),
-    ("Gym Arcade", "🎮 Gym Arcade"),
+    ("Dashboard", "Dashboard"),
+    ("Calorie Calculator", "Calorie Calc"),
+    ("Food Tracker", "Food Tracker"),
+    ("Workout Tracker", "Workouts"),
+    ("Nutrient Identifier", "Nutrients"),
+    ("Gym Arcade", "Gym Arcade"),
 ]
 
 if "current_page" not in st.session_state:
     st.session_state["current_page"] = "Dashboard"
 
-st.sidebar.markdown("**⚡ Gym Stations**")
+st.sidebar.markdown("**Gym Stations**")
 for page_key, label in NAV_ITEMS:
     is_active = st.session_state["current_page"] == page_key
     if st.sidebar.button(
@@ -419,10 +419,10 @@ st.markdown(
 )
 
 # Sidebar navigation
-st.sidebar.title("🏋️ FitTrack HUD")
-st.sidebar.caption(f"👤 {profile['name']} | Goal: {profile['goal']}")
+st.sidebar.title("FitTrack HUD")
+st.sidebar.caption(f"{profile['name']} | Goal: {profile['goal']}")
 
-if st.sidebar.button("✏️ Edit Profile", key="edit_profile_hud", use_container_width=True):
+if st.sidebar.button("Edit Profile", key="edit_profile_hud", use_container_width=True):
     st.session_state["edit_profile"] = True
     st.rerun()
 
@@ -452,7 +452,7 @@ page = st.session_state["current_page"]
 # 1. DASHBOARD
 # =====================================
 if page == "Dashboard":
-    st.header("📊 Your Dashboard")
+    st.header(" Your Dashboard")
 
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Age", f"{user_age} yrs")
@@ -466,7 +466,7 @@ if page == "Dashboard":
     left_cards, right_cards = st.columns(2, gap="medium")
 
     with left_cards:
-        with st.expander("🔥 Calculate Your Daily Calorie Requirements — The Science", expanded=True):
+        with st.expander("Calculate Your Daily Calorie Requirements — The Science", expanded=True):
             st.markdown(
                 """
                 **What is a Calorie?**  
@@ -478,7 +478,7 @@ if page == "Dashboard":
                 """
             )
 
-        with st.expander("🏋️ Record Your Gym Workouts — The Science of Training", expanded=True):
+        with st.expander("Record Your Gym Workouts — The Science of Training", expanded=True):
             st.markdown(
                 """
                 **Why Resistance Training Works:**  
@@ -491,7 +491,7 @@ if page == "Dashboard":
             )
 
     with right_cards:
-        with st.expander("🥗 Track Food & Nutrient Supplements — The Science", expanded=True):
+        with st.expander("Track Food & Nutrient Supplements — The Science", expanded=True):
             st.markdown(
                 """
                 **Macronutrients Fuel the Body:**  
@@ -507,7 +507,7 @@ if page == "Dashboard":
                 """
             )
 
-        with st.expander("🔬 Identify Nutrients in Any Food — Why Precision Matters", expanded=True):
+        with st.expander("Identify Nutrients in Any Food — Why Precision Matters", expanded=True):
             st.markdown(
                 """
                 **Knowledge Beats Guesswork:**  
@@ -523,7 +523,7 @@ if page == "Dashboard":
 
     # Motivation Section
    # Motivation Section
-    st.subheader("💡 Daily Motivation")
+    st.subheader("Daily Motivation")
 
     img_col, quote_col = st.columns([1.4, 1], gap="medium")
 
@@ -539,7 +539,7 @@ if page == "Dashboard":
 # 2. CALORIE CALCULATOR
 # =====================================
 elif page == "Calorie Calculator":
-    st.header("🔥 Calorie Calculator")
+    st.header("Calorie Calculator")
     st.write("Pre-filled with your saved profile details—adjust anytime to recalculate.")
 
     age = st.number_input("Your Age", min_value=18, max_value=100, value=user_age)
@@ -597,4 +597,4 @@ elif page == "Gym Arcade":
 # APPLICATION FOOTER
 # =====================================
 st.sidebar.divider()
-st.sidebar.caption("💪 FitTrack | Fitness & Nutrition Manager")
+st.sidebar.caption("FitTrack | Fitness & Nutrition Manager")
