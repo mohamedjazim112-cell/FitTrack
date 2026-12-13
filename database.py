@@ -129,7 +129,7 @@ def create_tables():
         ("Paneer", 265, 18.3, 1.2, 20.8),
         ("Almonds", 579, 21.2, 21.6, 49.9),
         ("Apple", 52, 0.3, 13.8, 0.2),
-        ("Potato (Boiled)", 87, 1.9, 20.1, 0.1)
+        ("Potato (Boiled)", 87, 1.9, 20.1, 0.1),
     ]
 
     cursor.executemany("""
@@ -156,7 +156,7 @@ def add_custom_food(name, calories, protein, carbs, fat):
     try:
         cursor.execute(
             "INSERT INTO foods (name, calories, protein, carbs, fat) VALUES (?, ?, ?, ?, ?)",
-            (name, calories, protein, carbs, fat)
+            (name, calories, protein, carbs, fat),
         )
         conn.commit()
         return True
@@ -180,7 +180,7 @@ def add_food_log(food, meal, quantity, log_date, user_id=None):
     """, (
         uid, food_id, name, meal, quantity,
         calories * factor, protein * factor, carbs * factor, fat * factor,
-        log_date
+        log_date,
     ))
     conn.commit()
     conn.close()
@@ -235,7 +235,7 @@ def get_workouts(workout_date=None, user_id=None):
             WHERE user_id = ? AND workout_date = ?
             ORDER BY id DESC
             """,
-            (uid, workout_date)
+            (uid, workout_date),
         )
     else:
         cursor.execute(
@@ -245,7 +245,7 @@ def get_workouts(workout_date=None, user_id=None):
             WHERE user_id = ?
             ORDER BY workout_date DESC, id DESC
             """,
-            (uid,)
+            (uid,),
         )
     records = cursor.fetchall()
     conn.close()
@@ -295,3 +295,30 @@ def get_user_profile(user_id=None):
         "activity_level": row[5],
         "goal": row[6],
     }
+
+
+def get_all_users_details():
+    conn = connect_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT
+            u.id,
+            u.username,
+            u.role,
+            COALESCE(p.name, 'Not set') AS name,
+            COALESCE(p.birthdate, '-') AS birthdate,
+            COALESCE(p.gender, '-') AS gender,
+            COALESCE(p.weight, 0) AS weight_kg,
+            COALESCE(p.height, 0) AS height_cm,
+            COALESCE(p.activity_level, '-') AS activity,
+            COALESCE(p.goal, '-') AS goal,
+            (SELECT COUNT(*) FROM workout_log w WHERE w.user_id = u.id) AS workouts,
+            (SELECT COUNT(*) FROM food_log f WHERE f.user_id = u.id) AS meals_logged
+        FROM users u
+        LEFT JOIN user_profiles p ON u.id = p.user_id
+        ORDER BY u.id
+    """)
+    cols = [d[0] for d in cursor.description]
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(zip(cols, r)) for r in rows]
