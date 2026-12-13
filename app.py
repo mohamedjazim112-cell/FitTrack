@@ -13,6 +13,7 @@ from gym_arcade import render_gym_arcade
 import time
 from contextlib import contextmanager
 import os
+from animations import show_deadlift_animation, show_benchpress_animation, show_chopping_carrot_animation
 # Page configuration
 st.set_page_config(
     page_title="FitTrack",
@@ -425,6 +426,13 @@ st.sidebar.caption(f"{profile['name']} | Goal: {profile['goal']}")
 if st.sidebar.button("Edit Profile", key="edit_profile_hud", use_container_width=True):
     st.session_state["edit_profile"] = True
     st.rerun()
+    from animations import show_deadlift_animation, show_benchpress_animation
+
+col1, col2 = st.columns(2)
+with col1:
+    show_deadlift_animation("Deadlift Tracker")
+with col2:
+    show_benchpress_animation("Bench Press")
 
 # 1. RPG / Athlete Level-Up HUD
 xp = get_xp_stats()
@@ -592,7 +600,9 @@ elif page == "Nutrient Identifier":
     render_nutrient_identifier()
 elif page == "Gym Arcade":
     render_gym_arcade()
+from animations import show_chopping_carrot_animation
 
+show_chopping_carrot_animation("Logging Nutrition")
 # =====================================
 # APPLICATION FOOTER
 # =====================================
