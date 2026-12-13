@@ -14,6 +14,12 @@ import time
 from contextlib import contextmanager
 import os
 from animations import show_deadlift_animation, show_benchpress_animation, show_chopping_carrot_animation
+from pro_features import (
+    render_calorie_macro_rings,
+    render_consistency_heatmap,
+    render_plate_calculator,
+    render_smart_rest_timer,
+)
 
 # Page configuration
 st.set_page_config(
@@ -140,6 +146,26 @@ def deadlift_loader(message: str = "Loading FitTrack..."):
 
 # Initialize database
 create_tables()
+from auth import require_login, get_all_users, logout_user
+
+current_user = require_login()
+active_user_id = current_user["id"]
+
+if current_user["role"] == "admin":
+    st.sidebar.markdown("**Admin View**")
+    all_users = get_all_users()
+    user_map = {f"{u['username']} ({u['role']})": u["id"] for u in all_users}
+    selected_label = st.sidebar.selectbox(
+        "Inspect User Data",
+        list(user_map.keys()),
+        key="admin_user_selector",
+    )
+    active_user_id = user_map[selected_label]
+
+st.session_state["active_user_id"] = active_user_id
+
+if st.sidebar.button("Log Out", key="logout_btn", use_container_width=True):
+    logout_user()
 profile = get_user_profile()
 
 # =====================================
@@ -166,7 +192,7 @@ if profile is None or st.session_state.get("edit_profile", False):
             birthdate = st.date_input(
                 "Birthdate",
                 value=default_dob,
-                min_value=date(1925, 1, 1),
+                min_value=date(1900, 1, 1),
                 max_value=date.today()
             )
 
@@ -251,7 +277,7 @@ if profile is None or st.session_state.get("edit_profile", False):
         <html>
         <head>
         <style>
-- {{ box-sizing: border-box; margin: 0; padding: 0; }}
+            * {{ box-sizing: border-box; margin: 0; padding: 0; }}
             body {{ background: transparent; font-family: sans-serif; overflow: hidden; }}
             .marquee-wrapper {{
                 display: flex;
@@ -302,14 +328,31 @@ if profile is None or st.session_state.get("edit_profile", False):
 
     st.stop()
 
-
 # Calculate user's current age from saved birthdate
 user_age = max(18, calculate_age(profile["birthdate"]))
 
 # Application heading
-st.title("FitTrack")
-st.subheader(f"Welcome back, {profile['name']}!")
-
+st.markdown(
+    f"""
+    <div style="display:flex; align-items:center; justify-content:space-between;
+                padding: 18px 24px; margin-bottom: 18px; border-radius: 16px;
+                background: rgba(14, 14, 18, 0.78); backdrop-filter: blur(16px);
+                border: 1px solid rgba(212, 175, 55, 0.25);
+                box-shadow: 0 10px 28px rgba(0,0,0,0.4);">
+        <div>
+            <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+                        color: #D4AF37; font-weight: 700;">PERFORMANCE &amp; NUTRITION OS</div>
+            <div style="font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800;
+                        color: #FFFFFF; line-height: 1.15; margin-top: 2px;">FitTrack</div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 14px; font-weight: 600; color: #F4F4F5;">{profile['name']}</div>
+            <div style="font-size: 12px; color: #A1A1AA;">Goal: <span style="color:#F3E5AB;">{profile['goal']}</span></div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # 2. Glowing Gym-Station Navigation Buttons
@@ -335,6 +378,7 @@ for page_key, label in NAV_ITEMS:
         type="primary" if is_active else "secondary",
     ):
         st.session_state["current_page"] = page_key
+
 # Sidebar CSS for glowing active nav button + subtle pulse
 st.markdown(
     """
@@ -374,7 +418,6 @@ st.sidebar.caption(f"{profile['name']} | Goal: {profile['goal']}")
 if st.sidebar.button("Edit Profile", key="edit_profile_hud", use_container_width=True):
     st.session_state["edit_profile"] = True
     st.rerun()
-    from animations import show_deadlift_animation, show_benchpress_animation
 
 col1, col2 = st.columns(2)
 with col1:
@@ -416,6 +459,13 @@ if page == "Dashboard":
     col2.metric("Weight", f"{profile['weight']} kg")
     col3.metric("Height", f"{profile['height']} cm")
     col4.metric("Goal", profile["goal"])
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    dash_left, dash_right = st.columns([1.15, 1], gap="medium")
+    with dash_left:
+        render_calorie_macro_rings()
+    with dash_right:
+        render_consistency_heatmap()
 
     st.divider()
     st.subheader("What would you like to do?")
@@ -479,7 +529,6 @@ if page == "Dashboard":
     st.divider()
 
     # Motivation Section
-   # Motivation Section
     st.subheader("Daily Motivation")
 
     img_col, quote_col = st.columns([1.4, 1], gap="medium")
@@ -492,6 +541,7 @@ if page == "Dashboard":
         st.info("**“Discipline is choosing between what you want now and what you want most.”**")
         st.success("**“You don't have to be extreme, just consistent. Small daily habits compound into massive results.”**")
         st.warning("**“The body achieves what the mind believes. Track it, fuel it, train it.”**")
+
 # =====================================
 # 2. CALORIE CALCULATOR
 # =====================================
@@ -541,6 +591,11 @@ elif page == "Food Tracker":
 elif page == "Workout Tracker":
     render_workout_tracker()
 
+    wt_left, wt_right = st.columns([1.4, 1], gap="medium")
+    with wt_left:
+        render_plate_calculator()
+    with wt_right:
+        render_smart_rest_timer()
 
 # =====================================
 # 5. NUTRIENT IDENTIFIER
@@ -549,6 +604,7 @@ elif page == "Nutrient Identifier":
     render_nutrient_identifier()
 elif page == "Gym Arcade":
     render_gym_arcade()
+
 from animations import show_chopping_carrot_animation
 
 show_chopping_carrot_animation("Logging Nutrition")

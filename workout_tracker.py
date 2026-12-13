@@ -10,7 +10,7 @@ from database import (
 
 def render_workout_tracker():
 
-    st.title("🏋️ Workout Tracker")
+    st.title("Workout Tracker")
     st.write("Track your gym exercises and progress!")
 
     exercises = {
@@ -44,7 +44,7 @@ def render_workout_tracker():
         ]
     }
 
-    st.subheader("➕ Add New Workout")
+    st.subheader("Add New Workout")
 
     muscle_group = st.selectbox(
         "Select Muscle Group",
@@ -100,17 +100,17 @@ def render_workout_tracker():
         )
         st.success("Workout saved successfully!")
         WORKOUT_TOASTS = [
-            "🔥 Light weight, baby! +50 XP earned!",
-            "💪 Another set in the bank. Your future self says thanks!",
-            "🏋️ Gravity just lost that round. +50 XP!",
-            "⚡ Beast mode unlocked—keep stacking those reps!",
-            "🏆 Champions don't skip. Logged and loaded!",
+            "Light weight, baby! +50 XP earned!",
+            "Another set in the bank. Your future self says thanks!",
+            "Gravity just lost that round. +50 XP!",
+            "Beast mode unlocked—keep stacking those reps!",
+            "Champions don't skip. Logged and loaded!",
         ]
-        st.toast(random.choice(WORKOUT_TOASTS), icon="🔥")
+        st.toast(random.choice(WORKOUT_TOASTS), icon="")
 
     st.divider()
 
-    st.subheader("📋 Workout History")
+    st.subheader("Workout History")
 
     records = get_workouts()
 

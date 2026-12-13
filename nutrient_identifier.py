@@ -46,25 +46,25 @@ def classify_food(protein: float, carbs: float, fat: float) -> list[str]:
     """Identify dominant nutrient traits based on per-100g values."""
     tags = []
     if protein >= 15:
-        tags.append("🥩 High Protein")
+        tags.append("High Protein")
     elif protein >= 8:
-        tags.append("💪 Moderate Protein")
+        tags.append("Moderate Protein")
 
     if fat >= 15:
-        tags.append("🥑 High Fat")
+        tags.append("High Fat")
     elif fat <= 3:
-        tags.append("✨ Low Fat")
+        tags.append("Low Fat")
 
     if carbs >= 25:
-        tags.append("⚡ Carb-Rich")
+        tags.append("Carb-Rich")
     elif carbs <= 5:
-        tags.append("🥗 Low Carb")
+        tags.append("Low Carb")
 
-    return tags or ["⚖️ Balanced"]
+    return tags or ["Balanced"]
 
 
 def render_nutrient_identifier():
-    st.header("🔬 Protein, Fat & Nutrient Identifier")
+    st.header("Protein, Fat & Nutrient Identifier")
     st.write("Search any food to inspect its macro breakdown, nutrient profile, and save it to FitTrack.")
 
     col_search, col_weight = st.columns([3, 1])
@@ -153,7 +153,7 @@ def render_nutrient_identifier():
 
         # Save API foods directly into your SQLite database
         if food["source"] != "FitTrack Local DB":
-            if st.button("💾 Save to FitTrack Database"):
+            if st.button("Save to FitTrack Database"):
                 saved = add_custom_food(
                     food["name"],
                     food["calories"],

@@ -1,4 +1,5 @@
 import sqlite3
+import streamlit as st
 
 DB_NAME = "fittrack.db"
 
@@ -7,14 +8,28 @@ def connect_db():
     return sqlite3.connect(DB_NAME)
 
 
-def get_xp_stats():
+def _uid(user_id=None):
+    if user_id is not None:
+        return user_id
+    return st.session_state.get("active_user_id", 1)
+
+
+def _ensure_column(cursor, table, column, col_def):
+    cursor.execute(f"PRAGMA table_info({table})")
+    cols = [row[1] for row in cursor.fetchall()]
+    if column not in cols:
+        cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
+
+
+def get_xp_stats(user_id=None):
+    uid = _uid(user_id)
     conn = connect_db()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM workout_log")
+    cursor.execute("SELECT COUNT(*) FROM workout_log WHERE user_id = ?", (uid,))
     workout_count = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM food_log")
+    cursor.execute("SELECT COUNT(*) FROM food_log WHERE user_id = ?", (uid,))
     food_count = cursor.fetchone()[0]
 
     conn.close()
@@ -25,13 +40,13 @@ def get_xp_stats():
     current_level_xp = total_xp % 200
 
     if level < 3:
-        rank = "🌱 Rookie"
+        rank = "Rookie"
     elif level < 6:
-        rank = "🔩 Iron Regular"
+        rank = "Iron Regular"
     elif level < 10:
-        rank = "⚡ Gym Warrior"
+        rank = "Gym Warrior"
     else:
-        rank = "🏆 Beast Mode"
+        rank = "Beast Mode"
 
     return {
         "total_xp": total_xp,
@@ -60,6 +75,7 @@ def create_tables():
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS food_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL DEFAULT 1,
             food_id INTEGER NOT NULL,
             food_name TEXT NOT NULL,
             meal TEXT NOT NULL,
@@ -75,6 +91,7 @@ def create_tables():
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS workout_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL DEFAULT 1,
             exercise TEXT NOT NULL,
             muscle_group TEXT NOT NULL,
             sets INTEGER NOT NULL,
@@ -86,8 +103,8 @@ def create_tables():
     """)
 
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS user_profile (
-            id INTEGER PRIMARY KEY CHECK (id = 1),
+        CREATE TABLE IF NOT EXISTS user_profiles (
+            user_id INTEGER PRIMARY KEY,
             name TEXT NOT NULL,
             birthdate TEXT NOT NULL,
             gender TEXT NOT NULL,
@@ -97,6 +114,10 @@ def create_tables():
             goal TEXT NOT NULL
         )
     """)
+
+    # Safely upgrade existing tables if fittrack.db already exists
+    _ensure_column(cursor, "food_log", "user_id", "INTEGER NOT NULL DEFAULT 1")
+    _ensure_column(cursor, "workout_log", "user_id", "INTEGER NOT NULL DEFAULT 1")
 
     sample_foods = [
         ("Egg", 143, 12.6, 0.7, 9.5),
@@ -145,7 +166,8 @@ def add_custom_food(name, calories, protein, carbs, fat):
         conn.close()
 
 
-def add_food_log(food, meal, quantity, log_date):
+def add_food_log(food, meal, quantity, log_date, user_id=None):
+    uid = _uid(user_id)
     food_id, name, calories, protein, carbs, fat = food
     factor = quantity / 100
 
@@ -153,10 +175,10 @@ def add_food_log(food, meal, quantity, log_date):
     cursor = conn.cursor()
     cursor.execute("""
         INSERT INTO food_log
-        (food_id, food_name, meal, quantity, calories, protein, carbs, fat, log_date)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (user_id, food_id, food_name, meal, quantity, calories, protein, carbs, fat, log_date)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
-        food_id, name, meal, quantity,
+        uid, food_id, name, meal, quantity,
         calories * factor, protein * factor, carbs * factor, fat * factor,
         log_date
     ))
@@ -164,82 +186,102 @@ def add_food_log(food, meal, quantity, log_date):
     conn.close()
 
 
-def get_daily_food(log_date):
+def get_daily_food(log_date, user_id=None):
+    uid = _uid(user_id)
     conn = connect_db()
     cursor = conn.cursor()
     cursor.execute("""
         SELECT id, food_name, meal, quantity, calories, protein, carbs, fat
         FROM food_log
-        WHERE log_date = ?
+        WHERE user_id = ? AND log_date = ?
         ORDER BY id DESC
-    """, (log_date,))
+    """, (uid, log_date))
     records = cursor.fetchall()
     conn.close()
     return records
 
 
-def delete_food_log(record_id):
+def delete_food_log(record_id, user_id=None):
+    uid = _uid(user_id)
     conn = connect_db()
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM food_log WHERE id = ?", (record_id,))
+    cursor.execute("DELETE FROM food_log WHERE id = ? AND user_id = ?", (record_id, uid))
     conn.commit()
     conn.close()
 
 
-def add_workout(exercise, muscle_group, sets, reps, weight, workout_date, notes=""):
+def add_workout(exercise, muscle_group, sets, reps, weight, workout_date, notes="", user_id=None):
+    uid = _uid(user_id)
     conn = connect_db()
     cursor = conn.cursor()
     cursor.execute("""
         INSERT INTO workout_log
-        (exercise, muscle_group, sets, reps, weight, workout_date, notes)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (exercise, muscle_group, sets, reps, weight, workout_date, notes))
+        (user_id, exercise, muscle_group, sets, reps, weight, workout_date, notes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (uid, exercise, muscle_group, sets, reps, weight, workout_date, notes))
     conn.commit()
     conn.close()
 
 
-def get_workouts(workout_date=None):
+def get_workouts(workout_date=None, user_id=None):
+    uid = _uid(user_id)
     conn = connect_db()
     cursor = conn.cursor()
     if workout_date:
         cursor.execute(
-            "SELECT * FROM workout_log WHERE workout_date = ? ORDER BY id DESC",
-            (workout_date,)
+            """
+            SELECT id, exercise, muscle_group, sets, reps, weight, workout_date, notes
+            FROM workout_log
+            WHERE user_id = ? AND workout_date = ?
+            ORDER BY id DESC
+            """,
+            (uid, workout_date)
         )
     else:
-        cursor.execute("SELECT * FROM workout_log ORDER BY workout_date DESC, id DESC")
+        cursor.execute(
+            """
+            SELECT id, exercise, muscle_group, sets, reps, weight, workout_date, notes
+            FROM workout_log
+            WHERE user_id = ?
+            ORDER BY workout_date DESC, id DESC
+            """,
+            (uid,)
+        )
     records = cursor.fetchall()
     conn.close()
     return records
 
 
-def delete_workout(workout_id):
+def delete_workout(workout_id, user_id=None):
+    uid = _uid(user_id)
     conn = connect_db()
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM workout_log WHERE id = ?", (workout_id,))
+    cursor.execute("DELETE FROM workout_log WHERE id = ? AND user_id = ?", (workout_id, uid))
     conn.commit()
     conn.close()
 
 
-def save_user_profile(name, birthdate, gender, weight, height, activity_level, goal):
+def save_user_profile(name, birthdate, gender, weight, height, activity_level, goal, user_id=None):
+    uid = _uid(user_id)
     conn = connect_db()
     cursor = conn.cursor()
     cursor.execute("""
-        INSERT OR REPLACE INTO user_profile
-        (id, name, birthdate, gender, weight, height, activity_level, goal)
-        VALUES (1, ?, ?, ?, ?, ?, ?, ?)
-    """, (name, birthdate, gender, weight, height, activity_level, goal))
+        INSERT OR REPLACE INTO user_profiles
+        (user_id, name, birthdate, gender, weight, height, activity_level, goal)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (uid, name, birthdate, gender, weight, height, activity_level, goal))
     conn.commit()
     conn.close()
 
 
-def get_user_profile():
+def get_user_profile(user_id=None):
+    uid = _uid(user_id)
     conn = connect_db()
     cursor = conn.cursor()
     cursor.execute("""
         SELECT name, birthdate, gender, weight, height, activity_level, goal
-        FROM user_profile WHERE id = 1
-    """)
+        FROM user_profiles WHERE user_id = ?
+    """, (uid,))
     row = cursor.fetchone()
     conn.close()
     if not row:

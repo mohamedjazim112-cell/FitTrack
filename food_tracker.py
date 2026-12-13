@@ -4,15 +4,15 @@ import streamlit as st
 from database import get_foods, add_food_log, get_daily_food, delete_food_log
 
 FOOD_TOASTS = [
-    "🥗 Fueling the machine! +20 XP earned!",
-    "🍗 Gains are made in the kitchen. Nice log!",
-    "🔥 Macros tracked—staying locked in!",
-    "⚡ Clean fuel in, heavy lifts out. +20 XP!",
+    "Fueling the machine! +20 XP earned!",
+    "Gains are made in the kitchen. Nice log!",
+    "Macros tracked—staying locked in!",
+    "Clean fuel in, heavy lifts out. +20 XP!",
 ]
 
 
 def render_food_tracker():
-    st.header("🍎 Food & Calorie Tracker")
+    st.header("Food & Calorie Tracker")
     today_str = date.today().isoformat()
 
     foods = get_foods()
@@ -27,7 +27,7 @@ def render_food_tracker():
     if st.button("Add Food"):
         add_food_log(food_map[selected_name], meal, quantity, today_str)
         st.success(f"{selected_name} added successfully!")
-        st.toast(random.choice(FOOD_TOASTS), icon="🥗")
+        st.toast(random.choice(FOOD_TOASTS), icon="")
 
     st.divider()
     st.subheader("Today's Food Log")
@@ -67,7 +67,7 @@ def render_food_tracker():
         for r in records:
             c1, c2 = st.columns([4, 1])
             c1.write(f"**{r[1]}** ({r[2]}) — {r[3]}g | {r[4]:.0f} kcal")
-            if c2.button("🗑️ Delete", key=f"del_food_{r[0]}"):
+            if c2.button("Delete", key=f"del_food_{r[0]}"):
                 delete_food_log(r[0])
                 st.rerun()
     else:
