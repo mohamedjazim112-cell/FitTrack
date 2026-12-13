@@ -1,37 +1,67 @@
-import random
-from database import create_tables, get_user_profile, save_user_profile, get_xp_stats
-from datetime import date
-import streamlit as st
-import streamlit.components.v1 as components
 import base64
-from database import create_tables, get_user_profile, save_user_profile
-from calculations import calculate_bmr, calculate_tdee
-from food_tracker import render_food_tracker
-from workout_tracker import render_workout_tracker
-from nutrient_identifier import render_nutrient_identifier
-from gym_arcade import render_gym_arcade
+import os
+import random
 import time
 from contextlib import contextmanager
-import os
-from animations import show_deadlift_animation, show_benchpress_animation, show_chopping_carrot_animation
+from datetime import date
+ADMIN_USERNAME = "Hihihhi9219"
+ADMIN_PASSWORD = "Hihihhi9219"
+import streamlit as st
+import streamlit.components.v1 as components
+from home_page import render_home_page
+from animations import (
+    show_benchpress_animation,
+    show_chopping_carrot_animation,
+    show_deadlift_animation,
+)
+from auth import get_all_users, logout_user, require_login
+from calculations import calculate_bmr, calculate_tdee
+from database import create_tables, get_user_profile, get_xp_stats, save_user_profile
+from food_tracker import render_food_tracker
+from gym_arcade import render_gym_arcade
+from nutrient_identifier import render_nutrient_identifier
 from pro_features import (
     render_calorie_macro_rings,
     render_consistency_heatmap,
     render_plate_calculator,
     render_smart_rest_timer,
 )
+from workout_tracker import render_workout_tracker
 
 # Page configuration
 st.set_page_config(
     page_title="FitTrack",
     page_icon="💪",
-    layout="wide"
+    layout="wide",
 )
 
 # Load custom CSS if present
 if os.path.exists("style.css"):
     with open("style.css") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
+PAGE_BACKGROUNDS = {
+    "Dashboard": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=80",
+    "Calorie Calculator": "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1920&q=80",
+    "Food Tracker": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1920&q=80",
+    "Workout Tracker": "https://m.media-amazon.com/images/I/81dV+0dr0IL.jpg",
+    "Nutrient Identifier": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1920&q=80",
+    "Gym Arcade": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=80",
+}
+PAGE_BACKGROUNDS = {
+    "Home": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=80",
+    "Dashboard": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=80",
+}
+ACTIVITY_OPTIONS = [
+    "Sedentary",
+    "Lightly Active",
+    "Moderately Active",
+    "Very Active",
+    "Extremely Active",
+]
+
+GOAL_OPTIONS = ["Weight Loss", "Maintenance", "Muscle Gain"]
+
 
 def set_page_background(page_name: str):
     bg = PAGE_BACKGROUNDS.get(page_name)
@@ -76,30 +106,12 @@ def set_page_background(page_name: str):
         unsafe_allow_html=True,
     )
 
-PAGE_BACKGROUNDS = {
-    "Dashboard": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1920&q=80",
-    "Calorie Calculator": "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1920&q=80",
-    "Food Tracker": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1920&q=80",
-    "Workout Tracker": "https://m.media-amazon.com/images/I/81dV+0dr0IL.jpg",
-    "Nutrient Identifier": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1920&q=80",
-    "Gym Arcade": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=80",
-}
-
-ACTIVITY_OPTIONS = [
-    "Sedentary",
-    "Lightly Active",
-    "Moderately Active",
-    "Very Active",
-    "Extremely Active"
-]
-
-GOAL_OPTIONS = ["Weight Loss", "Maintenance", "Muscle Gain"]
-
 
 def calculate_age(birthdate_str: str) -> int:
     born = date.fromisoformat(birthdate_str)
     today = date.today()
     return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
 
 @contextmanager
 def deadlift_loader(message: str = "Loading FitTrack..."):
@@ -144,16 +156,17 @@ def deadlift_loader(message: str = "Loading FitTrack..."):
     finally:
         placeholder.empty()
 
-# Initialize database
-create_tables()
-from auth import require_login, get_all_users, logout_user
 
+# Initialize database & authenticate user
+create_tables()
 current_user = require_login()
 active_user_id = current_user["id"]
 
 if current_user["role"] == "admin":
-    st.sidebar.markdown("**Admin View**")
     all_users = get_all_users()
+    with st.sidebar.expander("All Registered Users"):
+        st.dataframe(all_users, use_container_width=True, hide_index=True)
+    st.sidebar.markdown("**Admin View**")
     user_map = {f"{u['username']} ({u['role']})": u["id"] for u in all_users}
     selected_label = st.sidebar.selectbox(
         "Inspect User Data",
@@ -166,7 +179,9 @@ st.session_state["active_user_id"] = active_user_id
 
 if st.sidebar.button("Log Out", key="logout_btn", use_container_width=True):
     logout_user()
-profile = get_user_profile()
+
+# Load profile for the active user
+profile = get_user_profile(active_user_id)
 
 # =====================================
 # 0. PROFILE SETUP / ONBOARDING PAGE
@@ -193,7 +208,7 @@ if profile is None or st.session_state.get("edit_profile", False):
                 "Birthdate",
                 value=default_dob,
                 min_value=date(1900, 1, 1),
-                max_value=date.today()
+                max_value=date.today(),
             )
 
             c1, c2 = st.columns(2)
@@ -201,31 +216,31 @@ if profile is None or st.session_state.get("edit_profile", False):
                 gender = st.selectbox(
                     "Gender",
                     ["Male", "Female"],
-                    index=0 if not profile or profile["gender"] == "Male" else 1
+                    index=0 if not profile or profile["gender"] == "Male" else 1,
                 )
                 weight = st.number_input(
                     "Weight (kg)",
                     min_value=20.0,
                     max_value=300.0,
-                    value=float(profile["weight"]) if profile else 70.0
+                    value=float(profile["weight"]) if profile else 70.0,
                 )
             with c2:
                 height = st.number_input(
                     "Height (cm)",
                     min_value=80.0,
                     max_value=250.0,
-                    value=float(profile["height"]) if profile else 170.0
+                    value=float(profile["height"]) if profile else 170.0,
                 )
                 activity_level = st.selectbox(
                     "Activity Level",
                     ACTIVITY_OPTIONS,
-                    index=ACTIVITY_OPTIONS.index(profile["activity_level"]) if profile else 2
+                    index=ACTIVITY_OPTIONS.index(profile["activity_level"]) if profile else 2,
                 )
 
             goal = st.selectbox(
                 "Fitness Goal",
                 GOAL_OPTIONS,
-                index=GOAL_OPTIONS.index(profile["goal"]) if profile else 1
+                index=GOAL_OPTIONS.index(profile["goal"]) if profile else 1,
             )
 
             submitted = st.form_submit_button("Get Started →", use_container_width=True)
@@ -241,7 +256,8 @@ if profile is None or st.session_state.get("edit_profile", False):
                         weight,
                         height,
                         activity_level,
-                        goal
+                        goal,
+                        user_id=active_user_id,
                     )
                     st.session_state["edit_profile"] = False
                     st.rerun()
@@ -354,9 +370,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
-# 2. Glowing Gym-Station Navigation Buttons
 NAV_ITEMS = [
+    ("Home", "Home"),
     ("Dashboard", "Dashboard"),
     ("Calorie Calculator", "Calorie Calc"),
     ("Food Tracker", "Food Tracker"),
@@ -365,6 +380,8 @@ NAV_ITEMS = [
     ("Gym Arcade", "Gym Arcade"),
 ]
 
+if "current_page" not in st.session_state:
+    st.session_state["current_page"] = "Home"
 if "current_page" not in st.session_state:
     st.session_state["current_page"] = "Dashboard"
 
@@ -425,8 +442,8 @@ with col1:
 with col2:
     show_benchpress_animation("Bench Press")
 
-# 1. RPG / Athlete Level-Up HUD
-xp = get_xp_stats()
+# RPG / Athlete Level-Up HUD
+xp = get_xp_stats(active_user_id)
 st.sidebar.markdown(
     f"""
     <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(132,204,22,0.3);
@@ -452,8 +469,11 @@ set_page_background(page)
 # 1. DASHBOARD
 # =====================================
 if page == "Dashboard":
-    st.header(" Your Dashboard")
+    st.header("Your Dashboard")
+if page == "Home":
+    render_home_page(profile)
 
+elif page == "Dashboard":
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Age", f"{user_age} yrs")
     col2.metric("Weight", f"{profile['weight']} kg")
@@ -553,14 +573,14 @@ elif page == "Calorie Calculator":
     gender = st.selectbox(
         "Gender",
         ["Male", "Female"],
-        index=0 if profile["gender"] == "Male" else 1
+        index=0 if profile["gender"] == "Male" else 1,
     )
     weight = st.number_input("Weight (kg)", min_value=1.0, max_value=400.0, value=float(profile["weight"]))
     height = st.number_input("Height (cm)", min_value=50.0, max_value=250.0, value=float(profile["height"]))
     activity = st.selectbox(
         "Activity Level",
         ACTIVITY_OPTIONS,
-        index=ACTIVITY_OPTIONS.index(profile["activity_level"])
+        index=ACTIVITY_OPTIONS.index(profile["activity_level"]),
     )
 
     if st.button("Calculate Calories"):
@@ -577,13 +597,11 @@ elif page == "Calorie Calculator":
         st.info(f"Your estimated maintenance calories are {tdee:.0f} kcal per day.")
         st.caption("These values are estimates, not medical prescriptions.")
 
-
 # =====================================
 # 3. FOOD TRACKER
 # =====================================
 elif page == "Food Tracker":
     render_food_tracker()
-
 
 # =====================================
 # 4. WORKOUT TRACKER
@@ -602,12 +620,15 @@ elif page == "Workout Tracker":
 # =====================================
 elif page == "Nutrient Identifier":
     render_nutrient_identifier()
+
+# =====================================
+# 6. GYM ARCADE
+# =====================================
 elif page == "Gym Arcade":
     render_gym_arcade()
 
-from animations import show_chopping_carrot_animation
-
 show_chopping_carrot_animation("Logging Nutrition")
+
 # =====================================
 # APPLICATION FOOTER
 # =====================================

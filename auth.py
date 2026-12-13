@@ -4,7 +4,8 @@ import sqlite3
 import streamlit as st
 
 DB_NAME = "fittrack.db"
-ADMIN_USERNAME = "jazim"  # Change this to your exact username
+ADMIN_USERNAME = "Mohamed Jazim p"
+ADMIN_PASSWORD = "Hihihhi9219."
 
 
 def hash_password(password: str) -> str:
@@ -29,6 +30,22 @@ def init_auth_table():
     cols = [row[1] for row in c.fetchall()]
     if "session_token" not in cols:
         c.execute("ALTER TABLE users ADD COLUMN session_token TEXT")
+
+    # Ensure the admin account exists with the exact credentials and admin role
+    admin_u = ADMIN_USERNAME.strip().lower()
+    admin_hash = hash_password(ADMIN_PASSWORD)
+    c.execute("SELECT id FROM users WHERE username = ?", (admin_u,))
+    if c.fetchone():
+        c.execute(
+            "UPDATE users SET password_hash = ?, role = 'admin' WHERE username = ?",
+            (admin_hash, admin_u),
+        )
+    else:
+        c.execute(
+            "INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'admin')",
+            (admin_u, admin_hash),
+        )
+
     conn.commit()
     conn.close()
 
